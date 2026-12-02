@@ -18,29 +18,51 @@ function asyncHandler(handler) {
 }
 
 function parsePositiveInteger(value, fieldName) {
-  const number = Number(value);
-  if (!Number.isInteger(number) || number <= 0) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
     throw new TicketError(`${fieldName} должен быть положительным целым числом`, 400);
   }
+  const number = Number(value);
+
+  if (!Number.isSafeInteger(number) || number <= 0) {
+    throw new TicketError(`${fieldName} должен быть положительным целым числом`, 400);
+  }
+
   return number;
 }
 
 function validateTicketData(body) {
+  // Проверяем значения до выполнения SQL; CHECK служит второй защитой в БД.
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new TicketError('Тело запроса должно быть JSON-объектом', 400);
   }
-  if (!Number.isInteger(body.event_id) || body.event_id <= 0) {
+  const requiredFields = ['event_id', 'type', 'price', 'remaining'];
+  const missingFields = requiredFields.filter(
+    (field) => !Object.prototype.hasOwnProperty.call(body, field)
+  );
+
+  if (missingFields.length > 0) {
+    throw new TicketError(
+      `Отсутствуют обязательные поля: ${missingFields.join(', ')}`,
+      400
+    );
+  }
+
+  if (!Number.isSafeInteger(body.event_id) || body.event_id <= 0) {
     throw new TicketError('event_id должен быть положительным целым числом', 400);
   }
+
   if (!['general', 'vip'].includes(body.type)) {
     throw new TicketError('type должен иметь значение general или vip', 400);
   }
-  if (typeof body.price !== 'number' || body.price < 0) {
+
+  if (typeof body.price !== 'number' || !Number.isFinite(body.price) || body.price < 0) {
     throw new TicketError('price должен быть неотрицательным числом', 400);
   }
-  if (!Number.isInteger(body.remaining) || body.remaining < 0) {
+
+  if (!Number.isSafeInteger(body.remaining) || body.remaining < 0) {
     throw new TicketError('remaining должен быть неотрицательным целым числом', 400);
   }
+
   return {
     event_id: body.event_id,
     type: body.type,

@@ -16,12 +16,28 @@ app.use((req, res) => {
   res.status(404).json({ error: 'Маршрут не найден' });
 });
 
-// Middleware возвращает JSON при ошибке обработчика.
+// Четыре аргумента обозначают middleware обработки ошибок в Express.
 app.use((error, req, res, next) => {
   if (error instanceof TicketError) {
     res.status(error.statusCode).json({ error: error.message });
     return;
   }
+
+  if (error.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Некорректный JSON' });
+    return;
+  }
+
+  if (error.type === 'entity.too.large') {
+    res.status(400).json({ error: 'Слишком большое тело запроса' });
+    return;
+  }
+
+  if (error.code === 'SQLITE_CONSTRAINT') {
+    res.status(400).json({ error: 'Данные нарушают ограничения базы данных' });
+    return;
+  }
+
   console.error(error);
   res.status(500).json({ error: 'Внутренняя ошибка сервера' });
 });
