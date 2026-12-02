@@ -1,11 +1,15 @@
 const express = require('express');
 const path = require('node:path');
+const ticketsRouter = require('./routes/tickets');
+const { TicketError } = require('./models/tickets');
 const { initializeDatabase } = require('./database/db');
 
 const app = express();
 
 app.use(express.json()); // Разбирает JSON-тело запроса и заполняет req.body.
 
+app.use('/api/tickets', ticketsRouter);
+// Интерфейс и API работают на одном сервере и используют одну базу.
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((req, res) => {
@@ -14,6 +18,10 @@ app.use((req, res) => {
 
 // Middleware возвращает JSON при ошибке обработчика.
 app.use((error, req, res, next) => {
+  if (error instanceof TicketError) {
+    res.status(error.statusCode).json({ error: error.message });
+    return;
+  }
   console.error(error);
   res.status(500).json({ error: 'Внутренняя ошибка сервера' });
 });
