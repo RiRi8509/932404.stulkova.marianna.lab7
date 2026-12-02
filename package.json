@@ -1,0 +1,15 @@
+{
+  "name": "932404.stulkova.marianna.lab7",
+  "version": "1.0.0",
+  "description": "Лабораторная работа №7: SQLite, Express и CRUD-операции с билетами",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Стулкова Марианна",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "sqlite3": "^6.0.1"
+  }
+}
