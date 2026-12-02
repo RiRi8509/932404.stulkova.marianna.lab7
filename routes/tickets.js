@@ -5,7 +5,8 @@ const {
   getTicketById,
   createTicket,
   updateTicket,
-  deleteTicket
+  deleteTicket,
+  buyTicket
 } = require('../models/tickets');
 
 const router = express.Router();
@@ -118,6 +119,23 @@ router.delete(
     res.status(200).json({
       message: 'Билет удалён',
       deletedId: id
+    });
+  })
+);
+
+router.post(
+  '/:id/buy',
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveInteger(req.params.id, 'id');
+    const quantity = req.body && req.body.quantity;
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw new TicketError('quantity должен быть положительным целым числом', 400);
+    }
+    const ticket = await buyTicket(id, quantity);
+
+    res.status(200).json({
+      message: 'Покупка выполнена',
+      ticket
     });
   })
 );
