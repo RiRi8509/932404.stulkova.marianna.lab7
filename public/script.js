@@ -264,4 +264,32 @@ document.querySelector('#reset-filter').addEventListener('click', () => withBusy
 }));
 document.querySelector('#refresh-button').addEventListener('click', () => withBusy(loadTickets));
 
+document.querySelector('#concurrent-button').addEventListener('click', () => withBusy(async () => {
+  const result = document.querySelector('#demo-result');
+  result.hidden = false;
+  result.textContent = 'Создаём отдельную запись и отправляем два запроса…';
+  try {
+    const created = await request('/api/tickets', 'POST', {
+      event_id: 99, type: 'general', price: 1000, remaining: 5
+    });
+    const id = created.data.ticket.id;
+    // У каждого запроса свой Promise; обе покупки отправляются одновременно.
+    const purchases = await Promise.allSettled([
+      request(`/api/tickets/${id}/buy`, 'POST', { quantity: 4 }),
+      request(`/api/tickets/${id}/buy`, 'POST', { quantity: 4 })
+    ]);
+    const statuses = purchases.map((purchase) => purchase.status === 'fulfilled'
+      ? purchase.value.status : (purchase.reason.status || 0));
+    const final = await request(`/api/tickets/${id}`, 'GET', undefined, false);
+    const remaining = final.data.ticket.remaining;
+    const passed = statuses.includes(200) && statuses.includes(400) && remaining === 1;
+    result.textContent = `${passed ? 'Проверка пройдена' : 'Результат отличается от ожидаемого'}. ` +
+      `Запись №${id} · Запрос 1: HTTP ${statuses[0]} · Запрос 2: HTTP ${statuses[1]} · Остаток: ${remaining}.`;
+    await loadTickets();
+  } catch (error) {
+    result.textContent = `Не удалось завершить проверку: ${error.message}`;
+    await loadTickets();
+  }
+}));
+
 withBusy(loadTickets);

@@ -4,7 +4,9 @@
   "description": "Лабораторная работа №7: SQLite, Express и CRUD-операции с билетами",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node tests/api.test.js",
+    "test:concurrent": "node scripts/test-concurrent-buy.js"
   },
   "author": "Стулкова Марианна",
   "license": "ISC",

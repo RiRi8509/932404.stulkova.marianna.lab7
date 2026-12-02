@@ -16,6 +16,7 @@
     <a class="brand" href="/" aria-label="МЕСТО — главная"><span class="brand-icon" aria-hidden="true">м</span>МЕСТО<span class="brand-dot" aria-hidden="true">®</span></a>
     <nav aria-label="Основная навигация">
       <a href="#catalog">Билеты</a>
+      <a href="#demo">Демонстрация</a>
       <a href="/api/tickets" target="_blank" rel="noopener">Открыть API <span aria-hidden="true">↗</span></a>
     </nav>
     <span class="header-note">ЛР 07 <span aria-hidden="true">/</span> Вариант 12</span>
@@ -70,6 +71,16 @@
         <h3>Пока без билетов</h3>
         <p id="empty-description">Добавь первую категорию билетов, чтобы начать.</p>
         <button type="button" class="button button-dark" id="empty-create-button">Добавить билет</button>
+      </div>
+    </section>
+
+    <section class="demonstration page-width" id="demo" aria-labelledby="demo-title">
+      <div class="demo-heading"><p class="eyebrow">Как это работает</p><h2 id="demo-title">Одно место.<br>Одна успешная покупка.</h2><p>Даже если запросы приходят одновременно, остаток билетов остаётся точным.</p></div>
+      <div class="demo-content">
+        <div class="demo-scenario"><span>В наличии <strong>5 билетов</strong></span><span class="demo-request">Покупатель 1 <strong>−4</strong></span><span class="demo-request">Покупатель 2 <strong>−4</strong></span></div>
+        <p class="demo-description">Создадим отдельную тестовую запись мероприятия №99 и отправим две покупки по 4 билета. Успешной должна стать только одна, а остаток — равняться 1.</p>
+        <button class="button button-orange" id="concurrent-button" type="button">Создать тест и запустить <span aria-hidden="true">↗</span></button>
+        <div class="demo-result" id="demo-result" role="status" aria-live="polite" hidden></div>
       </div>
     </section>
 
