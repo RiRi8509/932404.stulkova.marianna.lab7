@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const { initializeDatabase } = require('./database/db');
 
 const app = express();
 
@@ -18,6 +19,8 @@ app.use((error, req, res, next) => {
 });
 
 async function startServer(port = process.env.PORT || 3007) {
+  await initializeDatabase();
+
   return new Promise((resolve, reject) => {
     const server = app.listen(port, (error) => {
       if (error) {
