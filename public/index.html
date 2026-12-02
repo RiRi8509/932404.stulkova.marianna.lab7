@@ -3,16 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="Билеты на мероприятия: выбор, покупка и управление остатками. Учебное приложение на Express и SQLite.">
   <title>МЕСТО — билеты на мероприятия</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <script src="/script.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#catalog">К билетам</a>
+  <header class="site-header page-width">
+    <a class="brand" href="/" aria-label="МЕСТО — главная"><span class="brand-icon" aria-hidden="true">м</span>МЕСТО<span class="brand-dot" aria-hidden="true">®</span></a>
+    <nav aria-label="Основная навигация">
+      <a href="#catalog">Билеты</a>
+      <a href="/api/tickets" target="_blank" rel="noopener">Открыть API <span aria-hidden="true">↗</span></a>
+    </nav>
+    <span class="header-note">ЛР 07 <span aria-hidden="true">/</span> Вариант 12</span>
+  </header>
+
   <main>
-    <p class="brand">МЕСТО</p>
-    <h1>Билеты на мероприятия</h1>
-    <p>Учебное приложение для работы с категориями билетов.</p>
-    <p>Адрес приложения: <code id="server-address"></code></p>
+    <section class="hero page-width" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="small-square" aria-hidden="true"></span> Билеты на мероприятия</p>
+        <h1 id="hero-title">У каждого события<br>есть <span>твоё место.</span></h1>
+        <p class="hero-description">Выбирай категорию, проверяй свободные места<br class="desktop-break"> и покупай билеты в пару кликов.</p>
+        <a class="button button-dark hero-link" href="#catalog">Выбрать билеты <span aria-hidden="true">↗</span></a>
+        <p class="hero-note">Учебный сервис. Покупки демонстрационные, без оплаты.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit"></div>
+        <div class="art-ticket">
+          <div class="art-ticket-top"><span>МЕСТО®</span><span>ВХОДНОЙ<br>БИЛЕТ</span></div>
+          <div class="art-ticket-title">УВИДИМСЯ<br>НА СОБЫТИИ.</div>
+          <div class="art-ticket-row"><span>ВАЖЕН МОМЕНТ.</span><span>А МЕСТО НАЙДЁТСЯ.</span></div>
+          <div class="art-ticket-stub"><div class="barcode"></div><span>ADMIT ONE · № 0007</span></div>
+        </div>
+        <span class="art-caption">НЕ ПРОПУСКАЙ ХОРОШЕЕ.</span>
+        <span class="art-spark">✳</span>
+      </div>
+    </section>
+
+    <section class="catalog page-width" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">События начинаются здесь</p><h2 id="catalog-title">Билеты в наличии<span class="heading-dot">.</span></h2></div>
+        <button class="button button-dark" id="create-button" type="button"><span aria-hidden="true">＋</span> Добавить билет</button>
+      </div>
+      <div class="catalog-toolbar">
+        <form id="filter-form" class="filter-form">
+          <label for="event-filter">Мероприятие</label>
+          <input id="event-filter" type="number" min="1" step="1" placeholder="Все мероприятия" inputmode="numeric">
+          <button class="button button-small button-dark" type="submit" disabled>Показать</button>
+          <button class="text-button" id="reset-filter" type="button" hidden>Сбросить</button>
+        </form>
+        <button class="text-button refresh-button" id="refresh-button" type="button"><span aria-hidden="true">↻</span> Обновить</button>
+      </div>
+      <div class="summary-strip" aria-label="Статистика показанных записей">
+        <p><strong id="record-count">—</strong><span>категорий билетов</span></p>
+        <p><strong id="event-count">—</strong><span>мероприятий</span></p>
+        <p><strong id="remaining-count">—</strong><span>свободных мест</span></p>
+        <span class="summary-label" id="filter-description">По всем мероприятиям</span>
+      </div>
+      <p class="page-message" id="catalog-message" role="status" aria-live="polite">Каталог билетов на мероприятия</p>
+      <div class="ticket-grid" id="ticket-list" aria-busy="false"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span class="empty-symbol" aria-hidden="true">↗</span>
+        <h3>Пока без билетов</h3>
+        <p id="empty-description">Добавь первую категорию билетов, чтобы начать.</p>
+        <button type="button" class="button button-dark" id="empty-create-button">Добавить билет</button>
+      </div>
+    </section>
+
+    <section class="request-section page-width" aria-labelledby="request-title">
+      <div class="request-heading"><div><p class="eyebrow">Для наглядной проверки</p><h2 id="request-title">Результаты действий</h2></div><span class="connection-indicator" id="connection-status">Подключаемся к серверу</span></div>
+      <p class="request-description">Здесь видны реальные ответы API. После неуспешной покупки проверь остаток в карточке: он не должен измениться.</p>
+      <p id="request-empty" class="muted">Выполни действие с билетом, чтобы увидеть ответ сервера.</p>
+      <ol id="request-log" class="request-log" aria-live="polite"></ol>
+    </section>
   </main>
+
+  <footer class="site-footer page-width"><a class="brand" href="/">МЕСТО<span class="brand-dot" aria-hidden="true">®</span></a><p>Билеты на мероприятие · SQLite + Express</p><span>Стулкова Марианна · ЛР №7</span></footer>
+
+  <dialog id="ticket-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading"><div><p class="eyebrow">Управление билетами</p><h2 id="dialog-title">Новая категория</h2></div><button class="close-button" type="button" data-close="ticket-dialog" aria-label="Закрыть">×</button></div>
+    <form id="ticket-form">
+      <input id="ticket-id" type="hidden">
+      <div class="form-fields">
+        <label>Номер мероприятия<input id="ticket-event" name="event_id" type="number" min="1" step="1" required inputmode="numeric"></label>
+        <label>Тип билета<select id="ticket-type" name="type"><option value="general">General — обычный</option><option value="vip">VIP — особый</option></select></label>
+        <label>Цена, ₽<input id="ticket-price" name="price" type="number" min="0" step="0.01" required inputmode="decimal"></label>
+        <label>Остаток мест<input id="ticket-remaining" name="remaining" type="number" min="0" step="1" required inputmode="numeric"></label>
+      </div>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button button-outline" data-close="ticket-dialog">Отмена</button><button type="submit" disabled class="button button-dark" id="save-ticket">Создать билет</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-heading"><h2 id="delete-title">Удалить запись?</h2><button class="close-button" type="button" data-close="delete-dialog" aria-label="Закрыть">×</button></div>
+    <p id="delete-description"></p>
+    <p class="form-error" id="delete-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" class="button button-outline" data-close="delete-dialog">Отмена</button><button type="button" class="button button-danger" id="confirm-delete">Удалить запись</button></div>
+  </dialog>
+
+  <template id="ticket-template">
+    <article class="ticket-card">
+      <div class="ticket-card-main">
+        <div class="ticket-card-top"><span class="event-tag"></span><span class="category-badge"></span></div>
+        <h3 class="ticket-title"></h3><p class="ticket-subtitle"></p>
+        <div class="ticket-price"><strong></strong><span>за один билет</span></div>
+        <div class="availability"><span class="availability-dot" aria-hidden="true"></span><span class="availability-text"></span></div>
+      </div>
+      <div class="ticket-purchase"><form class="buy-form"><label>Количество<input class="quantity-input" name="quantity" type="number" min="1" step="1" value="1" required inputmode="numeric"></label><button class="button button-dark buy-button" type="submit" disabled>Купить билет <span aria-hidden="true">↗</span></button></form></div>
+      <div class="ticket-card-footer"><span class="record-id"></span><div><button class="text-button edit-button" type="button">Изменить</button><button class="text-button delete-button" type="button">Удалить</button></div></div>
+    </article>
+  </template>
 </body>
 </html>
