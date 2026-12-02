@@ -3,7 +3,9 @@ const {
   TicketError,
   getAllTickets,
   getTicketById,
-  createTicket
+  createTicket,
+  updateTicket,
+  deleteTicket
 } = require('../models/tickets');
 
 const router = express.Router();
@@ -49,7 +51,11 @@ function validateTicketData(body) {
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const tickets = await getAllTickets();
+    const eventId = req.query.event_id === undefined
+      ? undefined
+      : parsePositiveInteger(req.query.event_id, 'event_id');
+
+    const tickets = await getAllTickets(eventId);
     res.status(200).json({ tickets });
   })
 );
@@ -77,6 +83,41 @@ router.post(
     res.status(201).json({
       message: 'Билет создан',
       ticket
+    });
+  })
+);
+
+router.put(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveInteger(req.params.id, 'id');
+    const data = validateTicketData(req.body);
+    const ticket = await updateTicket(id, data);
+
+    if (!ticket) {
+      throw new TicketError('Билет не найден', 404);
+    }
+
+    res.status(200).json({
+      message: 'Билет обновлён',
+      ticket
+    });
+  })
+);
+
+router.delete(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveInteger(req.params.id, 'id');
+    const deleted = await deleteTicket(id);
+
+    if (!deleted) {
+      throw new TicketError('Билет не найден', 404);
+    }
+
+    res.status(200).json({
+      message: 'Билет удалён',
+      deletedId: id
     });
   })
 );
