@@ -52,7 +52,7 @@
         <form id="filter-form" class="filter-form">
           <label for="event-filter">Мероприятие</label>
           <input id="event-filter" type="number" min="1" step="1" placeholder="Все мероприятия" inputmode="numeric">
-          <button class="button button-small button-dark" type="submit" disabled>Показать</button>
+          <button class="button button-small button-dark" type="submit">Показать</button>
           <button class="text-button" id="reset-filter" type="button" hidden>Сбросить</button>
         </form>
         <button class="text-button refresh-button" id="refresh-button" type="button"><span aria-hidden="true">↻</span> Обновить</button>
@@ -63,8 +63,8 @@
         <p><strong id="remaining-count">—</strong><span>свободных мест</span></p>
         <span class="summary-label" id="filter-description">По всем мероприятиям</span>
       </div>
-      <p class="page-message" id="catalog-message" role="status" aria-live="polite">Каталог билетов на мероприятия</p>
-      <div class="ticket-grid" id="ticket-list" aria-busy="false"></div>
+      <p class="page-message" id="catalog-message" role="status" aria-live="polite">Загружаем билеты…</p>
+      <div class="ticket-grid" id="ticket-list" aria-busy="true"></div>
       <div class="empty-state" id="empty-state" hidden>
         <span class="empty-symbol" aria-hidden="true">↗</span>
         <h3>Пока без билетов</h3>
@@ -94,7 +94,7 @@
         <label>Остаток мест<input id="ticket-remaining" name="remaining" type="number" min="0" step="1" required inputmode="numeric"></label>
       </div>
       <p class="form-error" id="form-error" role="alert" hidden></p>
-      <div class="dialog-actions"><button type="button" class="button button-outline" data-close="ticket-dialog">Отмена</button><button type="submit" disabled class="button button-dark" id="save-ticket">Создать билет</button></div>
+      <div class="dialog-actions"><button type="button" class="button button-outline" data-close="ticket-dialog">Отмена</button><button type="submit" class="button button-dark" id="save-ticket">Создать билет</button></div>
     </form>
   </dialog>
 
@@ -113,7 +113,7 @@
         <div class="ticket-price"><strong></strong><span>за один билет</span></div>
         <div class="availability"><span class="availability-dot" aria-hidden="true"></span><span class="availability-text"></span></div>
       </div>
-      <div class="ticket-purchase"><form class="buy-form"><label>Количество<input class="quantity-input" name="quantity" type="number" min="1" step="1" value="1" required inputmode="numeric"></label><button class="button button-dark buy-button" type="submit" disabled>Купить билет <span aria-hidden="true">↗</span></button></form></div>
+      <div class="ticket-purchase"><form class="buy-form"><label>Количество<input class="quantity-input" name="quantity" type="number" min="1" step="1" value="1" required inputmode="numeric"></label><button class="button button-dark buy-button" type="submit">Купить билет <span aria-hidden="true">↗</span></button></form></div>
       <div class="ticket-card-footer"><span class="record-id"></span><div><button class="text-button edit-button" type="button">Изменить</button><button class="text-button delete-button" type="button">Удалить</button></div></div>
     </article>
   </template>
